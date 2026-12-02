@@ -1,0 +1,48 @@
+# Production Caddyfile for BMP, based on Octane's stub (vendor/laravel/octane/src/Commands/stubs/Caddyfile).
+# Enabled on the server through laradock/.env:
+#   FRANKENPHP_CADDYFILE=/var/www/laradock/frankenphp/Caddyfile.production
+# Certificates live in laradock/frankenphp/ssl/ (not in git). HTTP is redirected to HTTPS by Caddy.
+{
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		worker {
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+		}
+	}
+}
+
+biodiversity-monitoring-platform.onep.go.th {
+	tls /var/www/laradock/frankenphp/ssl/fullchain.crt /var/www/laradock/frankenphp/ssl/private-key_onep.key
+
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+	}
+
+	header {
+		X-Frame-Options "SAMEORIGIN"
+		X-Content-Type-Options "nosniff"
+		X-XSS-Protection "1; mode=block"
+	}
+
+	route {
+		encode zstd br gzip
+
+		# The Next.js dashboard is the landing page; Laravel's landing moved to /main.
+		# 302 so browsers do not cache it.
+		redir / /dashboard 302
+
+		# Next.js runs with basePath '/dashboard', so the prefix is kept.
+		@dashboard path /dashboard /dashboard/*
+		reverse_proxy @dashboard dashboard:3000
+
+		root * "{$APP_PUBLIC_PATH}"
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+			# Required for the public/storage/ directory...
+			resolve_root_symlink
+		}
+	}
+}
