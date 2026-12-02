@@ -1,0 +1,32 @@
+services:
+
+    # Nightly dump of the databases listed in mysql-backup/databases.txt: one name per line,
+    # nothing else (no comments, every line is read as a database name). See databases.txt.example.
+    # Image docs: https://github.com/fradelg/docker-mysql-cron-backup
+    mysql-backup:
+      image: fradelg/mysql-cron-backup
+      restart: unless-stopped
+      depends_on:
+        - mysql
+      volumes:
+        - ${DATA_PATH_HOST}/backup:/backup
+        - ./mysql-backup/databases.txt:/databases.txt:ro
+      environment:
+        # Must be on the backend network, otherwise "mysql" does not resolve.
+        - MYSQL_HOST=mysql
+        - MYSQL_PORT=3306
+        - MYSQL_USER=root
+        - MYSQL_PASS=${MYSQL_ROOT_PASSWORD}
+        - MYSQL_DATABASE_FILE=/databases.txt
+        - CRON_TIME=${MYSQL_BACKUP_CRON_TIME}
+        - MAX_BACKUPS=${MYSQL_BACKUP_MAX_BACKUPS}
+        - GZIP_LEVEL=${MYSQL_BACKUP_GZIP_LEVEL}
+        # Back up once on start, so a broken setup shows up right away.
+        - INIT_BACKUP=1
+        # --no-tablespaces is needed as of MySQL 8.0.21 (image README).
+        - MYSQLDUMP_OPTS=--no-tablespaces --single-transaction --routines
+        # The image ships the MariaDB client, which rejects MySQL's self-signed certificate.
+        # The link stays encrypted, only the certificate check is skipped (container-to-container traffic).
+        - MYSQL_SSL_OPTS=--skip-ssl-verify-server-cert
+      networks:
+        - backend
