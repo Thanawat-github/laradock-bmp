@@ -1,0 +1,6 @@
+# FRANKENPHP_MODE=worker: inside the global frankenphp option, Octane's worker keeps the app booted.
+worker {
+	file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+	{$CADDY_SERVER_WORKER_DIRECTIVE}
+	{$CADDY_SERVER_WATCH_DIRECTIVES}
+}

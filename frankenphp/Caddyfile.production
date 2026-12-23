@@ -1,15 +1,13 @@
 # Production Caddyfile for BMP, based on Octane's stub (vendor/laravel/octane/src/Commands/stubs/Caddyfile).
-# Enabled on the server through laradock/.env:
+# Enabled on the server through laradock/.env (FRANKENPHP_MODE picks worker or classic, see start.sh):
 #   FRANKENPHP_CADDYFILE=/var/www/laradock/frankenphp/Caddyfile.production
 # Certificates live in laradock/frankenphp/ssl/ (not in git). HTTP is redirected to HTTPS by Caddy.
 {
 	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
 
 	frankenphp {
-		worker {
-			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
-			{$CADDY_SERVER_WORKER_DIRECTIVE}
-		}
+		# worker or classic, see start.sh
+		import frankenphp-{$FRANKENPHP_MODE}.caddy
 	}
 }
 
@@ -42,8 +40,8 @@ biodiversity-monitoring-platform.onep.go.th {
 
 		root * "{$APP_PUBLIC_PATH}"
 		php_server {
-			index frankenphp-worker.php
-			try_files {path} frankenphp-worker.php
+			index {$FRANKENPHP_INDEX}
+			try_files {path} {$FRANKENPHP_INDEX}
 			# Required for the public/storage/ directory...
 			resolve_root_symlink
 		}

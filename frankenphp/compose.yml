@@ -18,17 +18,12 @@ services:
         - backend
       extra_hosts:
         - "dockerhost:${DOCKER_HOST_IP}"
+      environment:
+        - FRANKENPHP_MODE=${FRANKENPHP_MODE}
+        - FRANKENPHP_CADDYFILE=${FRANKENPHP_CADDYFILE}
+        - FRANKENPHP_LOG_LEVEL=${FRANKENPHP_LOG_LEVEL}
+      # classic or worker (Octane), see start.sh. The script and the Caddyfiles come from the mounted
+      # code, so switching needs only `docker compose up -d frankenphp`, no image build.
       entrypoint:
-        - php
-        - artisan
-        - octane:frankenphp
-        - --host=localhost
-        - --port=443
-        - --https
-        - --http-redirect
-        # Caddyfile.production on the server. Locally Caddyfile.local, needed for the video uploads (tusd),
-        # or empty for Octane's own Caddyfile.
-        - --caddyfile=${FRANKENPHP_CADDYFILE:-}
-        # - --watch
-        # Octane logs every request at INFO in the local environment.
-        - --log-level=WARN
+        - sh
+        - ${APP_CODE_PATH_CONTAINER}/laradock/frankenphp/start.sh

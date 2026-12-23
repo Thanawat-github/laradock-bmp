@@ -8,8 +8,8 @@ http://:8089 {
 	route {
 		root * "{$APP_PUBLIC_PATH}"
 		php_server {
-			index frankenphp-worker.php
-			try_files {path} frankenphp-worker.php
+			index {$FRANKENPHP_INDEX}
+			try_files {path} {$FRANKENPHP_INDEX}
 		}
 	}
 }

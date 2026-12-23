@@ -1,0 +1,1 @@
+# FRANKENPHP_MODE=classic: no worker, php_server boots the app per request through FRANKENPHP_INDEX (index.php).
