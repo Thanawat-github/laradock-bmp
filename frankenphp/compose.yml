@@ -26,7 +26,8 @@ services:
         - --port=443
         - --https
         - --http-redirect
-        # Empty locally (Octane uses its own Caddyfile); set on the server, see Caddyfile.production.
+        # Caddyfile.production on the server. Locally Caddyfile.local, needed for the video uploads (tusd),
+        # or empty for Octane's own Caddyfile.
         - --caddyfile=${FRANKENPHP_CADDYFILE:-}
         # - --watch
         # Octane logs every request at INFO in the local environment.

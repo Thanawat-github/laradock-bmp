@@ -1,0 +1,15 @@
+# Loopback-only listener of the app for tus.caddy's forward_auth, so Caddy can ask Laravel without TLS.
+# No host in the address: forward_auth keeps the browser's Host header, which a host matcher would not match,
+# and an unmatched request gets an empty 200 that forward_auth would read as allowed.
+# Imported at the top level of Caddyfile.production and Caddyfile.local; port 8089 is not published.
+http://:8089 {
+	bind 127.0.0.1
+
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+		}
+	}
+}

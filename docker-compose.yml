@@ -340,6 +340,9 @@ include:
   - path: traefik/compose.yml
     project_directory: .
     env_file: traefik/defaults.env
+  - path: tusd/compose.yml
+    project_directory: .
+    env_file: tusd/defaults.env
   - path: typesense/compose.yml
     project_directory: .
     env_file: typesense/defaults.env

@@ -33,6 +33,9 @@ biodiversity-monitoring-platform.onep.go.th {
 		# 302 so browsers do not cache it.
 		redir / /dashboard 302
 
+		# Video clip uploads, through Laravel's admin check to tusd.
+		import tus.caddy
+
 		# Next.js runs with basePath '/dashboard', so the prefix is kept.
 		@dashboard path /dashboard /dashboard/*
 		reverse_proxy @dashboard dashboard:3000
@@ -46,3 +49,5 @@ biodiversity-monitoring-platform.onep.go.th {
 		}
 	}
 }
+
+import tus-auth.caddy

@@ -1,0 +1,16 @@
+# Video clip uploads to tusd (laradock/tusd), imported inside the site's route block of Caddyfile.production
+# and Caddyfile.local. Every tus request (create, each chunk, resume) is let through only once Laravel says
+# the session is an admin's: forward_auth sends the request's cookies to /admin/tus-auth on the loopback
+# listener of tus-auth.caddy, and any answer but 2xx goes back to the browser instead.
+# Cross-site pages cannot upload with a victim's cookies: tus needs the Tus-Resumable header, which forces
+# a CORS preflight, and tusd sends no CORS headers (-disable-cors).
+@tus path /tus /tus/*
+handle @tus {
+	forward_auth 127.0.0.1:8089 {
+		uri /admin/tus-auth
+		# so Laravel answers 401/403 instead of redirecting to the login page
+		header_up Accept application/json
+	}
+
+	reverse_proxy tusd:8080
+}

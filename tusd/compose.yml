@@ -1,0 +1,26 @@
+services:
+
+    # Resumable (tus) uploads of the video clips on the downloads page. Not published: browsers reach it
+    # through FrankenPHP's Caddy at /tus/ (frankenphp/tus.caddy), which asks Laravel first whether the
+    # session is an admin's. Finished uploads land in the app's storage/app/tus, where Laravel moves them
+    # into the media library and prunes the abandoned ones (downloads:prune-tus-uploads).
+    # Image docs: https://tus.github.io/tusd/
+    tusd:
+      image: tusproject/tusd:${TUSD_VERSION}
+      restart: unless-stopped
+      command:
+        - -upload-dir=/srv/tusd-data/data
+        - -base-path=/tus/
+        # Caddy sets X-Forwarded-*, so the upload URLs tusd returns use the public host
+        - -behind-proxy
+        - -max-size=${TUSD_MAX_SIZE}
+        # Same origin only, and the clips are read by Laravel, never served from here
+        - -disable-cors
+        - -disable-download
+        - -show-greeting=false
+        - -expose-metrics=false
+      volumes:
+        # The image runs as uid 1000, which must be able to write here; deploy-rsync.sh creates the folder.
+        - ${APP_CODE_PATH_HOST}/storage/app/tus:/srv/tusd-data/data
+      networks:
+        - backend
