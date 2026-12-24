@@ -27,10 +27,6 @@ biodiversity-monitoring-platform.onep.go.th {
 	route {
 		encode zstd br gzip
 
-		# The Next.js dashboard is the landing page; Laravel's landing moved to /main.
-		# 302 so browsers do not cache it.
-		redir / /dashboard 302
-
 		# Video clip uploads, through Laravel's admin check to tusd.
 		import tus.caddy
 
