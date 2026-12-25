@@ -6,6 +6,9 @@
 
 	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
 
+	# FrankenPHP runs as a plain user, which cannot add the local CA to the container's trust store; browsers do not use that store anyway
+	skip_install_trust
+
 	frankenphp {
 		# worker or classic, see start.sh
 		import frankenphp-{$FRANKENPHP_MODE}.caddy

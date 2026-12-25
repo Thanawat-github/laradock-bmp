@@ -6,6 +6,9 @@ services:
         context: ./frankenphp
         args:
           - FRANKENPHP_VERSION=${FRANKENPHP_VERSION}
+          # the user FrankenPHP runs as, the same as workspace's laradock
+          - PUID=${WORKSPACE_PUID}
+          - PGID=${WORKSPACE_PGID}
       # Same code path as workspace/php-fpm so caches built in any container (artisan optimize) stay valid.
       working_dir: ${APP_CODE_PATH_CONTAINER}
       volumes:

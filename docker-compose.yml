@@ -102,7 +102,10 @@ include:
     env_file: flowise/defaults.env
   - path: frankenphp/compose.yml
     project_directory: .
-    env_file: frankenphp/defaults.env
+    # workspace's defaults for WORKSPACE_PUID/PGID, the user FrankenPHP runs as
+    env_file:
+      - workspace/defaults.env
+      - frankenphp/defaults.env
   - path: gearman/compose.yml
     project_directory: .
     env_file: gearman/defaults.env
