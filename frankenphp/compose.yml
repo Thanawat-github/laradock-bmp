@@ -1,6 +1,7 @@
 services:
 
     frankenphp:
+      restart: unless-stopped
       build:
         context: ./frankenphp
         args:
