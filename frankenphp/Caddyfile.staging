@@ -1,9 +1,19 @@
-# Staging Caddyfile for BMP: Caddyfile.production served over plain http on any address, as the
-# staging server has no domain or certificate. Set APP_URL=http://<address> in the app's .env.
+# Staging Caddyfile for BMP: Caddyfile.production's site on the staging server, which has no domain.
+# Caddy makes the certificate itself (tls internal) for STAGING_HOST, an IP address, and keeps its CA in
+# the frankenphp-caddy volume. Browsers warn about it until the CA is trusted; HTTP is redirected to HTTPS.
 # Enabled on the staging server through laradock/.env:
 #   FRANKENPHP_CADDYFILE=/var/www/laradock/frankenphp/Caddyfile.staging
+#   STAGING_HOST=58.82.157.147
+#   STAGING_ALIASES=192.168.10.90       (optional, other addresses, space separated)
+# and the app's .env: APP_URL=https://<STAGING_HOST>
 {
 	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	# FrankenPHP runs as a plain user, which cannot add the CA to the container's trust store
+	skip_install_trust
+
+	# the certificate for a connection that names no host, as one to an IP address may not
+	default_sni {$STAGING_HOST}
 
 	frankenphp {
 		# worker or classic, see start.sh
@@ -11,7 +21,9 @@
 	}
 }
 
-http:// {
+{$STAGING_HOST} {$STAGING_ALIASES} {
+	tls internal
+
 	import bmp-site.caddy
 }
 

@@ -13,6 +13,8 @@ services:
       working_dir: ${APP_CODE_PATH_CONTAINER}
       volumes:
         - ${APP_CODE_PATH_HOST}:${APP_CODE_PATH_CONTAINER}${APP_CODE_CONTAINER_FLAG}
+        # Caddy's certificates and its own CA (tls internal on staging), kept when the container is rebuilt
+        - frankenphp-caddy:/data/caddy
       ports:
         - "${FRANKENPHP_HTTP_PORT}:80"
         - "${FRANKENPHP_HTTPS_PORT}:443"
@@ -26,6 +28,9 @@ services:
         - FRANKENPHP_MODE=${FRANKENPHP_MODE}
         - FRANKENPHP_CADDYFILE=${FRANKENPHP_CADDYFILE}
         - FRANKENPHP_LOG_LEVEL=${FRANKENPHP_LOG_LEVEL}
+        # the staging server's address(es), see Caddyfile.staging
+        - STAGING_HOST=${STAGING_HOST}
+        - STAGING_ALIASES=${STAGING_ALIASES}
       # classic or worker (Octane), see start.sh. The script and the Caddyfiles come from the mounted
       # code, so switching needs only `docker compose up -d frankenphp`, no image build.
       entrypoint:
