@@ -1,0 +1,30 @@
+# The BMP site's handling, shared by the site blocks of Caddyfile.production (https with the
+# certificate) and Caddyfile.staging (plain http, no domain): imported inside the site block.
+log {
+	level {$CADDY_SERVER_LOG_LEVEL}
+}
+
+header {
+	X-Frame-Options "SAMEORIGIN"
+	X-Content-Type-Options "nosniff"
+	X-XSS-Protection "1; mode=block"
+}
+
+route {
+	encode zstd br gzip
+
+	# Video clip uploads, through Laravel's admin check to tusd.
+	import tus.caddy
+
+	# Next.js runs with basePath '/dashboard', so the prefix is kept.
+	@dashboard path /dashboard /dashboard/*
+	reverse_proxy @dashboard dashboard:3000
+
+	root * "{$APP_PUBLIC_PATH}"
+	php_server {
+		index {$FRANKENPHP_INDEX}
+		try_files {path} {$FRANKENPHP_INDEX}
+		# Required for the public/storage/ directory...
+		resolve_root_symlink
+	}
+}

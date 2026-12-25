@@ -1,0 +1,18 @@
+# Staging Caddyfile for BMP: Caddyfile.production served over plain http on any address, as the
+# staging server has no domain or certificate. Set APP_URL=http://<address> in the app's .env.
+# Enabled on the staging server through laradock/.env:
+#   FRANKENPHP_CADDYFILE=/var/www/laradock/frankenphp/Caddyfile.staging
+{
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		# worker or classic, see start.sh
+		import frankenphp-{$FRANKENPHP_MODE}.caddy
+	}
+}
+
+http:// {
+	import bmp-site.caddy
+}
+
+import tus-auth.caddy
